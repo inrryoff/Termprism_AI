@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>Arquitetura &amp; Biblioteca C — Termprism</title>
-  <meta name="description" content="Entenda a arquitetura Q16.16 do Termprism, RenderPool multithread, drivers desacoplados em termprism.h, ponte Emscripten WASM e lista de shaders." />
+  <meta name="description" content="Conheça a arquitetura C pura do Termprism: diagramas de módulos e execução, aritmética Q16.16, RenderPool multithread, estrutura atual do site, 16 shaders, 14 revelações e API termprism.h." />
   <meta property="og:title" content="Arquitetura &amp; Biblioteca C — Termprism" />
-  <meta property="og:description" content="Entenda a arquitetura Q16.16 do Termprism, RenderPool multithread, API termprism.h e ponte Emscripten WASM." />
+  <meta property="og:description" content="Diagramas estruturais e de execução, aritmética Q16.16 sem FPU, RenderPool multithread e API termprism.h." />
   <meta name="google-site-verification" content="c_YaLHnmaq_he17Y6skIlv4CSQCmn8T9V1JfJE3p-NM" />
-  <meta name="keywords" content="termprism arquitetura, termprism.h, ponto fixo Q16.16, RenderPool writev, WebAssembly C99, biblioteca C terminal" />
+  <meta name="keywords" content="termprism arquitetura, termprism.h, ponto fixo Q16.16, RenderPool writev, WebAssembly C99, biblioteca C terminal, diagrama termprism" />
   <meta name="author" content="inrryoff" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#08090d" />
@@ -18,12 +18,12 @@
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
   <meta property="og:url" content="https://termprism.web.app/arquitetura.html" />
-  <meta property="og:image" content="https://termprism.web.app/assets/hero-prism.jpg" />
+  <meta property="og:image" content="https://termprism-assets.web.app/hero-prism.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Arquitetura &amp; Biblioteca C — Termprism" />
-  <meta name="twitter:description" content="Aritmética Q16.16 sem FPU, RenderPool multithread e API termprism.h." />
-  <meta name="twitter:image" content="https://termprism.web.app/assets/hero-prism.jpg" />
-  <link rel="icon" type="image/png" href="assets/termprism-ico.png" />
+  <meta name="twitter:description" content="Aritmética Q16.16 sem FPU, RenderPool multithread, diagramas de execução e API termprism.h." />
+  <meta name="twitter:image" content="https://termprism-assets.web.app/hero-prism.jpg" />
+  <link rel="icon" type="image/png" href="https://termprism-assets.web.app/termprism-ico.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link id="gfonts-css" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" />
@@ -116,6 +116,214 @@
           </article>
         </div>
 
+        <div class="diagram-stack">
+          <article class="diagram-card">
+            <div class="diagram-head">
+              <h2>Diagrama 01 · Arquitetura de Camadas e Módulos</h2>
+              <span class="diagram-tag">CLI · API C · WebAssembly</span>
+            </div>
+            <div class="diagram-canvas">
+              <svg class="arch-svg" viewBox="0 0 960 400" role="img" aria-label="Diagrama em camadas da arquitetura de módulos do Termprism">
+                <defs>
+                  <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00e5b0"/>
+                  </marker>
+                  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+                  </marker>
+                  <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+                  </marker>
+                </defs>
+
+                <!-- Layer labels -->
+                <text x="20" y="34" fill="#667085" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">1. ENTRADAS</text>
+                <text x="20" y="132" fill="#667085" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">2. CONTROLE &amp; I/O</text>
+                <text x="20" y="232" fill="#667085" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">3. MOTOR Q16.16</text>
+                <text x="20" y="330" fill="#667085" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="1.2">4. DRIVERS &amp; SAÍDA</text>
+
+                <!-- Row 1: Entrypoints -->
+                <rect x="170" y="16" width="210" height="58" rx="10" fill="#0f1219" stroke="#00e5b0" stroke-width="1.5"/>
+                <text x="275" y="42" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">src/main.c</text>
+                <text x="275" y="60" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">CLI nativo (tprism)</text>
+
+                <rect x="425" y="16" width="210" height="58" rx="10" fill="#0f1219" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="530" y="42" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">termprism.h</text>
+                <text x="530" y="60" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">API pública &amp; TermprismContext</text>
+
+                <rect x="680" y="16" width="240" height="58" rx="10" fill="#0f1219" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="800" y="42" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">src/main_wasm.c</text>
+                <text x="800" y="60" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Ponte Emscripten (termprism.wasm)</text>
+
+                <!-- Row 2: Control & I/O -->
+                <rect x="170" y="106" width="165" height="60" rx="10" fill="#141822" stroke="rgba(255,255,255,0.16)"/>
+                <text x="252" y="132" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">cli.c</text>
+                <text x="252" y="150" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Parser flags &amp; --c1/--c2</text>
+
+                <rect x="355" y="106" width="185" height="60" rx="10" fill="#141822" stroke="rgba(255,255,255,0.16)"/>
+                <text x="447" y="132" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">input_loader.c</text>
+                <text x="447" y="150" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Blocos 128 KiB · UTF-8</text>
+
+                <rect x="560" y="106" width="165" height="60" rx="10" fill="#141822" stroke="rgba(255,255,255,0.16)"/>
+                <text x="642" y="132" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">msgs.c</text>
+                <text x="642" y="150" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">i18n PT/EN &amp; strip_ansi</text>
+
+                <rect x="745" y="106" width="175" height="60" rx="10" fill="#141822" stroke="rgba(255,255,255,0.16)"/>
+                <text x="832" y="132" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">terminal.c</text>
+                <text x="832" y="150" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Termios/VT · SIGINT · TTY</text>
+
+                <!-- Row 3: Pure Q16.16 Engine -->
+                <rect x="170" y="202" width="175" height="62" rx="10" fill="#0f1716" stroke="rgba(0,229,176,0.45)"/>
+                <text x="257" y="228" text-anchor="middle" fill="#00e5b0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">math_fixed.c</text>
+                <text x="257" y="247" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Q16.16 · LUT 4096 · isqrt64</text>
+
+                <rect x="365" y="202" width="175" height="62" rx="10" fill="#0f1716" stroke="rgba(0,229,176,0.45)"/>
+                <text x="452" y="228" text-anchor="middle" fill="#00e5b0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">shader_effects.c</text>
+                <text x="452" y="247" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Modos 0..15 procedurais</text>
+
+                <rect x="560" y="202" width="165" height="62" rx="10" fill="#0f1716" stroke="rgba(0,229,176,0.45)"/>
+                <text x="642" y="228" text-anchor="middle" fill="#00e5b0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">shaders.c</text>
+                <text x="642" y="247" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">31 presets temáticos</text>
+
+                <rect x="745" y="202" width="175" height="62" rx="10" fill="#0f1716" stroke="rgba(0,229,176,0.45)"/>
+                <text x="832" y="228" text-anchor="middle" fill="#00e5b0" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">reveal.c</text>
+                <text x="832" y="247" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">14 matrizes · -wr · -R</text>
+
+                <!-- Row 4: RenderCore + Driver Backends -->
+                <rect x="170" y="302" width="225" height="68" rx="10" fill="#0e1420" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="282" y="328" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">render_core.c + RenderDriver</text>
+                <text x="282" y="347" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">eval_cell_color · matte · -q</text>
+
+                <rect x="425" y="302" width="155" height="68" rx="10" fill="#141822" stroke="#00e5b0"/>
+                <text x="502" y="328" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">render_pool.c</text>
+                <text x="502" y="347" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">64 threads · writev()</text>
+
+                <rect x="598" y="302" width="152" height="68" rx="10" fill="#141822" stroke="#f59e0b"/>
+                <text x="674" y="328" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">render_stream.c</text>
+                <text x="674" y="347" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">Modo -L · 64 KiB</text>
+
+                <rect x="768" y="302" width="152" height="68" rx="10" fill="#141822" stroke="#a78bfa"/>
+                <text x="844" y="328" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">Site / WASM</text>
+                <text x="844" y="347" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="11">HTML · ANSI · RGBA</text>
+
+                <!-- Connectors -->
+                <path d="M 275 74 L 252 106" fill="none" stroke="#00e5b0" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+                <path d="M 320 74 L 447 106" fill="none" stroke="#00e5b0" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+                <path d="M 530 74 L 530 194 L 282 194 L 282 202" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-blue)"/>
+                <path d="M 800 74 L 800 184 L 832 184 L 832 202" fill="none" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arr-violet)"/>
+                <path d="M 800 74 L 800 94 L 642 94 L 642 106" fill="none" stroke="#a78bfa" stroke-width="1.2" opacity="0.7"/>
+                <path d="M 252 166 L 252 202" fill="none" stroke="#00e5b0" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+                <path d="M 447 166 L 447 202" fill="none" stroke="#00e5b0" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+                <path d="M 257 264 L 257 302" fill="none" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+                <path d="M 452 264 L 310 302" fill="none" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+                <path d="M 642 264 L 340 302" fill="none" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+                <path d="M 832 264 L 832 284 L 502 284 L 502 302" fill="none" stroke="#00e5b0" stroke-width="1.5" marker-end="url(#arr-teal)"/>
+                <path d="M 395 336 L 425 336" fill="none" stroke="#38bdf8" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+                <path d="M 395 352 L 410 352 L 410 384 L 674 384 L 674 370" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.75" marker-end="url(#arr-blue)"/>
+                <path d="M 674 384 L 844 384 L 844 370" fill="none" stroke="#a78bfa" stroke-width="1.2" opacity="0.75" marker-end="url(#arr-violet)"/>
+              </svg>
+            </div>
+            <div class="diagram-legend">
+              <span class="legend-item"><i class="legend-dot" style="background:#00e5b0"></i>Núcleo C99 / Q16.16 (zero float)</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#38bdf8"></i>Contrato reentrante (TermprismContext / RenderDriver)</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#f59e0b"></i>Pipeline incremental (-L)</span>
+              <span class="legend-item"><i class="legend-dot" style="background:#a78bfa"></i>Target WebAssembly / Browser</span>
+            </div>
+          </article>
+
+          <article class="diagram-card">
+            <div class="diagram-head">
+              <h2>Diagrama 02 · Fluxo de Execução em Tempo Real</h2>
+              <span class="diagram-tag">Buffered · Stream (-L) · WASM</span>
+            </div>
+            <div class="diagram-canvas">
+              <svg class="arch-svg" viewBox="0 0 960 320" role="img" aria-label="Fluxograma de execução passo a passo do Termprism">
+                <defs>
+                  <marker id="flow-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#00e5b0"/>
+                  </marker>
+                  <marker id="flow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+                  </marker>
+                  <marker id="flow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+                  </marker>
+                </defs>
+
+                <!-- Step 1 -->
+                <rect x="18" y="42" width="160" height="72" rx="10" fill="#0f1219" stroke="#00e5b0" stroke-width="1.5"/>
+                <text x="98" y="64" text-anchor="middle" fill="#00e5b0" font-family="JetBrains Mono, monospace" font-size="10">PASSO 1</text>
+                <text x="98" y="83" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">Bootstrap &amp; CLI</text>
+                <text x="98" y="101" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">LUT + locale + flags</text>
+
+                <!-- Step 2 -->
+                <rect x="210" y="42" width="170" height="72" rx="10" fill="#141822" stroke="rgba(255,255,255,0.2)"/>
+                <text x="295" y="64" text-anchor="middle" fill="#00e5b0" font-family="JetBrains Mono, monospace" font-size="10">PASSO 2</text>
+                <text x="295" y="83" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">Decode 128 KiB</text>
+                <text x="295" y="101" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">ASCII/UTF-8 · limpa ESC</text>
+
+                <!-- Decision -->
+                <polygon points="468,36 544,78 468,120 392,78" fill="#0e1420" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="468" y="75" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Modo de</text>
+                <text x="468" y="90" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">execução?</text>
+
+                <!-- Branch A: Buffered / Animated -->
+                <rect x="590" y="18" width="165" height="62" rx="10" fill="#0f1716" stroke="#00e5b0"/>
+                <text x="672" y="40" text-anchor="middle" fill="#00e5b0" font-family="JetBrains Mono, monospace" font-size="10">BUFFERED (render.c)</text>
+                <text x="672" y="57" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Reveal + RenderPool</text>
+                <text x="672" y="72" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10">Fatias 64B · cache RGB</text>
+
+                <rect x="786" y="18" width="154" height="62" rx="10" fill="#0f1219" stroke="#00e5b0" stroke-width="1.5"/>
+                <text x="863" y="42" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">writev() / Win32</text>
+                <text x="863" y="60" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">Frame atômico sem flicker</text>
+
+                <!-- Branch B: Stream -L -->
+                <rect x="590" y="114" width="165" height="62" rx="10" fill="#17140d" stroke="#f59e0b"/>
+                <text x="672" y="136" text-anchor="middle" fill="#f59e0b" font-family="JetBrains Mono, monospace" font-size="10">STREAM -L</text>
+                <text x="672" y="153" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">Lotes de 64 KiB</text>
+                <text x="672" y="168" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10">render_stream.c paralelo</text>
+
+                <rect x="786" y="114" width="154" height="62" rx="10" fill="#0f1219" stroke="#f59e0b" stroke-width="1.5"/>
+                <text x="863" y="138" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">Flush imediato</text>
+                <text x="863" y="156" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">Logs ao vivo em pipe</text>
+
+                <!-- Loop back for animated / -wr -->
+                <path d="M 863 80 L 863 96 L 672 96 L 672 80" fill="none" stroke="#00e5b0" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <text x="768" y="106" text-anchor="middle" fill="#00e5b0" font-family="JetBrains Mono, monospace" font-size="9.5">loop FPS / -wr / -R (até SIGINT ou -S)</text>
+
+                <!-- Branch C: WebAssembly -->
+                <rect x="18" y="218" width="230" height="72" rx="10" fill="#14111d" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="133" y="240" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10">BROWSER (simulador.html)</text>
+                <text x="133" y="259" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">app.js + wasm/termprism.js</text>
+                <text x="133" y="277" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">Fallback JS puro: engine.js</text>
+
+                <rect x="292" y="218" width="230" height="72" rx="10" fill="#14111d" stroke="#a78bfa"/>
+                <text x="407" y="240" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10">CACHE DE CONTEÚDO WASM</text>
+                <text x="407" y="259" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">wasm_prepare_frame_cache</text>
+                <text x="407" y="277" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">Evita re-parse UTF-8 por frame</text>
+
+                <rect x="566" y="218" width="374" height="72" rx="10" fill="#0f1219" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="753" y="240" text-anchor="middle" fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="10">SAÍDA EM CANVAS OU DOM</text>
+                <text x="753" y="259" text-anchor="middle" fill="#eef2f6" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700">termprism_wasm_render_html / canvas</text>
+                <text x="753" y="277" text-anchor="middle" fill="#98a2b3" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">Mesma aritmética Q16.16 do binário nativo</text>
+
+                <!-- Connectors -->
+                <path d="M 178 78 L 210 78" fill="none" stroke="#00e5b0" stroke-width="1.6" marker-end="url(#flow-arr)"/>
+                <path d="M 380 78 L 392 78" fill="none" stroke="#00e5b0" stroke-width="1.6" marker-end="url(#flow-arr)"/>
+                <path d="M 526 64 L 590 49" fill="none" stroke="#00e5b0" stroke-width="1.6" marker-end="url(#flow-arr)"/>
+                <path d="M 526 92 L 590 145" fill="none" stroke="#f59e0b" stroke-width="1.6" marker-end="url(#flow-amber)"/>
+                <path d="M 755 49 L 786 49" fill="none" stroke="#00e5b0" stroke-width="1.6" marker-end="url(#flow-arr)"/>
+                <path d="M 755 145 L 786 145" fill="none" stroke="#f59e0b" stroke-width="1.6" marker-end="url(#flow-amber)"/>
+                <path d="M 248 254 L 292 254" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#flow-purple)"/>
+                <path d="M 522 254 L 566 254" fill="none" stroke="#a78bfa" stroke-width="1.6" marker-end="url(#flow-purple)"/>
+
+                <!-- Clean exit bar -->
+                <text x="18" y="198" fill="#667085" font-family="JetBrains Mono, monospace" font-size="10.5" letter-spacing="0.8">CAMINHO ALTERNATIVO · EXECUÇÃO NO NAVEGADOR (WEBASSEMBLY)</text>
+              </svg>
+            </div>
+          </article>
+        </div>
+
         <div class="catalog-grid">
           <section class="catalog-card">
             <h2>16 Modos de Shader (-m)</h2>
@@ -157,6 +365,63 @@
               <li><strong>13</strong>rings</li>
               <li><strong>14</strong>vhstape</li>
             </ul>
+          </section>
+        </div>
+
+        <div class="tree-grid">
+          <section class="tree-card">
+            <div class="tree-card-head">
+              <h3>Estrutura do Repositório</h3>
+              <span class="diagram-tag">Raiz</span>
+            </div>
+            <pre class="tree-pre">Termprism/
+├── assets/                   # Dir real (mídia no .gitignore; só README.md no Git)
+│   └── README.md             # Índice e links da hospedagem externa
+├── src/
+│   ├── main.c                # Entrypoint CLI (tprism)
+│   ├── main_wasm.c           # Ponte Emscripten WASM
+│   ├── headers/              # termprism.h + 12 contratos (.h)
+│   └── core/                 # 12 módulos C99 sem FPU
+├── Termprism_site/           # Site estático (Firebase Hosting)
+├── scripts/
+│   ├── upload_assets.sh      # Envia assets/ p/ Firebase, R2 ou GH Pages
+│   ├── set_assets_url.sh     # Atualiza URL pública em todo o projeto
+│   ├── resolve_version.sh    # SemVer automático
+│   └── update_readme_release.py
+├── tests/                    # integration_test.sh, unit/ e fuzz/
+├── tools/calc.c              # Conversor decimal &lt;-&gt; Q16.16
+├── firebase.json             # Hosting (site) + Firestore + Storage
+├── firebase.assets.json      # Template Hosting p/ mídia externa
+├── firestore.rules           # Leitura pública, escrita restrita
+├── storage.rules             # Regras de armazenamento
+├── Makefile &amp; build.sh       # Multiplataforma + Android NDK + WASM
+└── .gitignore                # Ignora assets/* exceto assets/README.md</pre>
+          </section>
+
+          <section class="tree-card">
+            <div class="tree-card-head">
+              <h3>Estrutura Atual do Site</h3>
+              <span class="diagram-tag">Termprism_site/</span>
+            </div>
+            <pre class="tree-pre">Termprism_site/
+├── index.html                # Página inicial e evolução NeonX -&gt; Termprism
+├── simulador.html            # Laboratório interativo Q16.16 + WASM
+├── galeria.html              # Galeria pública (64 GIFs + acervo visual)
+├── arquitetura.html          # Diagramas, árvore do projeto e API C
+├── instalar.html             # Comandos por SO e matriz de compilação
+├── 404.html                  # Página de erro customizada
+├── styles.css                # Tema escuro, responsivo e diagramas
+├── app.js                    # Navegação, abas, simulador e ponte WASM
+├── engine.js                 # Fallback JS puro Q16.16
+├── assets-config.js          # ASSETS_BASE_URL centralizada (externa)
+├── firebase-config.js        # Config pública do projeto "termprism"
+├── gallery-app.js            # Galeria aberta (somente leitura pública)
+├── wasm/
+│   ├── termprism.js          # Runtime Emscripten
+│   └── termprism.wasm        # Binário compilado (make wasm)
+├── _headers                  # Headers de segurança e cache
+├── robots.txt                # Diretivas de indexação
+└── sitemap.xml               # Mapa XML das 5 páginas públicas</pre>
           </section>
         </div>
 

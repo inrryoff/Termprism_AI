@@ -114,10 +114,8 @@ A árvore abaixo reflete exatamente os arquivos versionados no repositório:
 
 ```text
 Termprism/
-├── assets/
-│   ├── gifs/                         # Suíte de 64 GIFs (showcases, 31 presets, 14 reveals, 16 modos)
-│   └── imgs/
-│       └── termprism-ico.png         # Ícone oficial exibido no README e no site
+├── assets/                           # Diretório real (mídias no .gitignore; hospedadas externamente)
+│   └── README.md                     # Índice versionado com links públicos das imagens e GIFs
 ├── banner.txt                        # Banner ASCII usado em demos e testes de integração
 ├── CHANGELOG.md                      # Histórico técnico das versões publicadas
 ├── CONTRIBUTING.md                   # Este guia (contribuição, arquitetura, funções e API C)
@@ -126,8 +124,9 @@ Termprism/
 ├── README.md                         # Documentação principal voltada ao usuário final
 ├── build.sh                          # Script interativo e de CI (--test, --native, --wasm, --zig-all, --android, --all)
 ├── firebase.json                     # Configuração do Firebase (Hosting, Firestore e Storage)
-├── firestore.rules                   # Regras de segurança do Firestore (leitura pública, escrita ADM)
-├── storage.rules                     # Regras do Storage (leitura pública, upload ADM até 10 MB)                     # Configuração do Firebase Hosting (Termprism_site, headers e cache)
+├── firebase.assets.json              # Template Firebase Hosting para hospedar assets/ externamente
+├── firestore.rules                   # Regras de segurança do Firestore (leitura pública, escrita restrita)
+├── storage.rules                     # Regras do Storage (leitura pública, escrita restrita)
 ├── .firebaserc                       # Vinculação com o projeto Firebase "termprism"
 ├── .gitignore                        # Exclusões de builds, zips, wasm compilado e temporários
 ├── .github/
@@ -141,6 +140,8 @@ Termprism/
 │       ├── bot.yml                   # Automação de CHANGELOG/README/release notes (GitHub Models + Gemini)
 │       └── firebase-hosting.yml      # Deploy automático de Termprism_site/ para termprism.web.app
 ├── scripts/
+│   ├── upload_assets.sh              # Envia assets/ para Firebase Hosting, Cloudflare R2 ou GitHub Pages
+│   ├── set_assets_url.sh             # Atualiza a URL base pública das mídias em todo o projeto
 │   ├── resolve_version.sh            # Cálculo dinâmico SemVer (beta / STABLE) a partir do histórico Git
 │   └── update_readme_release.py      # Atualização automatizada de CHANGELOG.md, README.md e release notes
 ├── src/
@@ -175,21 +176,21 @@ Termprism/
 │       └── terminal.c                # Termios/VT Windows, nanosleep, SIGINT, ajuda/versão e detect_color_mode()
 ├── Termprism_site/                   # Site estático e laboratório WASM (publicado no Firebase Hosting)
 │   ├── index.html                    # Página inicial e visão geral do projeto
-│   ├── galeria.html                # Suíte de 64 GIFs + galeria ADM com Firebase
+│   ├── galeria.html                  # Galeria pública aberta (64 GIFs + acervo visual sem painel ADM)
 │   ├── simulador.html                # Laboratório interativo em tempo real (shaders, presets e reveal)
-│   ├── arquitetura.html              # Explicação visual da engine Q16.16 e pipeline
+│   ├── arquitetura.html              # Diagramas de camadas/execução, árvore do repo e API termprism.h
 │   ├── instalar.html                 # Guia interativo de instalação por plataforma
 │   ├── 404.html                      # Página de erro 404 customizada
-│   ├── styles.css                    # Folha de estilos principal do site
+│   ├── styles.css                    # Folha de estilos principal, galeria pública e diagramas
 │   ├── app.js                        # UI modularizada (navegação, cópia, abas, simulador e ponte WASM)
-│   ├── firebase-config.js          # Configuração pública Firebase do projeto termprism
-│   ├── gallery-app.js              # Módulo ESM da galeria e upload exclusivo ADM
+│   ├── assets-config.js              # ASSETS_BASE_URL centralizada apontando para mídia externa
+│   ├── firebase-config.js            # Configuração pública Firebase do projeto termprism
+│   ├── gallery-app.js                # Módulo ESM da galeria pública (leitura opcional Firestore)
 │   ├── engine.js                     # Fallback puro JS Q16.16 quando termprism.wasm ainda não foi gerado
 │   ├── _headers                      # Cabeçalhos extras para hospedagem compatível
 │   ├── robots.txt                    # Diretivas de indexação para termprism.web.app
 │   ├── sitemap.xml                   # Sitemap XML das páginas públicas
-│   ├── assets/                       # Imagens otimizadas (hero-prism.webp/jpg, studio-craft.webp/jpg, termprism-ico.png)
-│   └── wasm/                         # (Gerado via `make wasm`, não versionado) termprism.js + termprism.wasm
+│   └── wasm/                         # Runtime Emscripten (termprism.js + termprism.wasm)
 ├── tests/
 │   ├── integration_test.sh           # Suíte ponta a ponta com 52 testes reais do binário tprism
 │   ├── fuzz/

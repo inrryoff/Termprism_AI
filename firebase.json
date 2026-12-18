@@ -5,6 +5,7 @@
     "trailingSlash": false,
     "ignore": [
       "firebase.json",
+      "firebase.assets.json",
       "**/.*",
       "**/_headers",
       "**/node_modules/**"
@@ -46,11 +47,11 @@
         ]
       },
       {
-        "source": "/assets/**",
+        "source": "/wasm/**",
         "headers": [
           {
             "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
+            "value": "public, max-age=604800, stale-while-revalidate=86400"
           }
         ]
       }
