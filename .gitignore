@@ -1,0 +1,12 @@
+tools/calc
+tools/calc.exe
+/termprism.wasm
+/termprism.js
+build/
+bzip/
+obj/
+node_modules/
+.firebase/
+assets/*
+!assets/README.md
+Termprism_site/assets/
