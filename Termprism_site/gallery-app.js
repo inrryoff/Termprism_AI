@@ -15,15 +15,6 @@ if (gfontsLink && gfontsLink.media !== 'all') {
   gfontsLink.media = 'all';
 }
 
-const navToggle = document.querySelector('[data-nav-toggle]');
-const mobileNav = document.getElementById('mobile-nav');
-if (navToggle && mobileNav) {
-  navToggle.addEventListener('click', () => {
-    const open = mobileNav.getAttribute('data-open') === 'true';
-    mobileNav.setAttribute('data-open', open ? 'false' : 'true');
-    navToggle.setAttribute('aria-expanded', open ? 'false' : 'true');
-  });
-}
 
 let db = null;
 try {

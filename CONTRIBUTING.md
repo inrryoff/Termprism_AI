@@ -569,3 +569,8 @@ Estas regras são validadas pelo compilador (`-Wall -Wextra -Wconversion -Wsign-
 ---
 
 **Obrigado por contribuir para o Termprism!** 🚀
+
+### Nomes Neutros e Modulares na UI
+
+- Use rótulos neutros e modulares em botões, menus, títulos e seções (por exemplo: `Galeria`, `Abrir Galeria`, `Presets`, `Revelação`, `Modos`).
+- Evite fixar contagens estáticas (como `(64 GIFs)`, `(31)`) em textos de interface ou nomes de funções, pois o acervo muda quando arquivos são adicionados ou removidos.

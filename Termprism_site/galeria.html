@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebasestorage.app wss://*.firebaseio.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
-  <title>Galeria de GIFs &amp; Mídia — Termprism</title>
-  <meta name="description" content="Suíte pública oficial com os 64 GIFs dos 31 presets, 14 efeitos de revelação e 16 modos Q16.16 do Termprism, com visualização ampliada e cópia rápida de comandos CLI." />
-  <meta property="og:title" content="Galeria de GIFs &amp; Mídia — Termprism" />
+  <title>Galeria — Termprism</title>
+  <meta name="description" content="Galeria pública com os GIFs e imagens dos presets, efeitos de revelação e modos Q16.16 do Termprism, com visualização ampliada e cópia rápida de comandos CLI." />
+  <meta property="og:title" content="Galeria — Termprism" />
   <meta property="og:description" content="Explore todos os presets, efeitos de revelação e modos em GIFs leves gerados diretamente pelo motor Q16.16 em C." />
   <meta name="google-site-verification" content="c_YaLHnmaq_he17Y6skIlv4CSQCmn8T9V1JfJE3p-NM" />
   <meta name="author" content="inrryoff" />
@@ -54,7 +54,7 @@
       <div class="mobile-nav-inner">
         <a href="index.html">Início</a>
         <a href="simulador.html">Simulador Interativo</a>
-        <a href="galeria.html" aria-current="page">Galeria de GIFs &amp; Mídia</a>
+        <a href="galeria.html" aria-current="page">Galeria</a>
         <a href="arquitetura.html">Arquitetura &amp; API C</a>
         <a href="instalar.html">Instalar tprism</a>
       </div>
@@ -65,7 +65,7 @@
     <section class="page-hero">
       <div class="container page-hero-inner">
         <div class="page-hero-copy">
-          <div class="kicker">Suíte Oficial · 64 GIFs Públicos</div>
+          <div class="kicker">Galeria Pública</div>
           <h1 class="page-title">Todos os efeitos em movimento e galeria aberta do projeto.</h1>
           <p class="page-desc">
             Cada GIF foi renderizado quadro a quadro diretamente pelo núcleo Q16.16 em C. Filtre por categoria, busque por nome ou flag, amplie em Lightbox e copie o comando pronto para o seu terminal.
@@ -90,14 +90,14 @@
         <div class="gallery-toolbar">
           <div>
             <div class="kicker">02. Sessão de GIFs</div>
-            <h2 class="section-title">31 Presets · 14 Revelações · 16 Modos</h2>
+            <h2 class="section-title">Presets · Revelações · Modos</h2>
           </div>
           <div class="gallery-controls">
             <div class="segmented-bar" id="gif-filter-bar" role="tablist" aria-label="Filtrar GIFs">
               <button type="button" class="seg-btn is-active" data-filter="all">Todos (61)</button>
-              <button type="button" class="seg-btn" data-filter="preset">Presets (31)</button>
-              <button type="button" class="seg-btn" data-filter="reveal">Revelação (14)</button>
-              <button type="button" class="seg-btn" data-filter="mode">Modos (16)</button>
+              <button type="button" class="seg-btn" data-filter="preset">Presets</button>
+              <button type="button" class="seg-btn" data-filter="reveal">Revelação</button>
+              <button type="button" class="seg-btn" data-filter="mode">Modos</button>
             </div>
             <input type="search" id="gif-search-input" class="gallery-search" placeholder="Filtrar nome ou flag..." aria-label="Filtrar GIFs" />
           </div>
@@ -150,6 +150,7 @@
     <div class="container footer-inner">
       <div>Termprism · Binário CLI <code>tprism</code> · Licença GPLv3 · © 2026 <a href="https://github.com/inrryoff" target="_blank" rel="noopener noreferrer">inrryoff</a></div>
       <div class="footer-links">
+        <a href="galeria.html">Galeria</a>
         <a href="https://github.com/inrryoff/Termprism" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://github.com/inrryoff/Termprism/releases" target="_blank" rel="noopener noreferrer">Releases</a>
         <a href="https://github.com/inrryoff/Termprism/issues" target="_blank" rel="noopener noreferrer">Issues</a>
@@ -159,6 +160,7 @@
     </div>
   </footer>
 
+  <script src="app.js" defer></script>
   <script type="module" src="gallery-app.js"></script>
 </body>
 </html>

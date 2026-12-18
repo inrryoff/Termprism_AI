@@ -1,3 +1,4 @@
+# Ferramentas e artefatos de build
 tools/calc
 tools/calc.exe
 /termprism.wasm
@@ -7,6 +8,8 @@ bzip/
 obj/
 node_modules/
 .firebase/
+
+# Mídias pesadas hospedadas externamente (mantém apenas assets/README.md no GitHub)
 assets/*
 !assets/README.md
 Termprism_site/assets/
